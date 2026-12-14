@@ -7,6 +7,14 @@ from aiowebostv import WebOsTvCommandError
 
 from homeassistant.const import Platform
 
+# aiowebostv 2.0+ wraps connection failures in a separate exception.
+try:
+    from aiowebostv import WebOsTvConnectionError
+except ImportError:
+    _CONNECTION_EXCEPTIONS = ()
+else:
+    _CONNECTION_EXCEPTIONS = (WebOsTvConnectionError,)
+
 DOMAIN = "webostv_classic"
 PLATFORMS = [Platform.MEDIA_PLAYER]
 DATA_HASS_CONFIG = "hass_config"
@@ -31,6 +39,6 @@ WEBOSTV_EXCEPTIONS = (
     aiohttp.ClientConnectorError,
     aiohttp.ServerDisconnectedError,
     aiohttp.WSMessageTypeError,
-    asyncio.CancelledError,
     asyncio.TimeoutError,
+    *_CONNECTION_EXCEPTIONS,
 )
